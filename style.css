@@ -81,7 +81,8 @@ html {
   color: var(--color-ink);
 }
 
-h1 {
+h1,
+#message {
   text-align: center;
   margin: 20px;
 }

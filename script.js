@@ -14,13 +14,9 @@ const gameboard = (() => {
     board[row][column] = marker;
   };
 
-  const printBoard = () => {
-    console.log(board);
-  };
-
   const getBoard = () => board;
 
-  return { placeMarker, printBoard, getBoard };
+  return { placeMarker, getBoard };
 })();
 
 const createPlayer = (name, marker) => {
@@ -93,11 +89,7 @@ const gameController = ((p1 = playerOne, p2 = playerTwo) => {
 
     if (board[row][column] !== 0) return;
 
-    console.log(
-      `Placing ${activePlayer.name}'s marker ${activePlayer.marker} into row ${row}, column ${column}...`,
-    );
     gameboard.placeMarker(row, column, activePlayer.marker);
-    gameboard.printBoard();
     displayController.renderCells();
 
     let isWin = false;
@@ -106,12 +98,12 @@ const gameController = ((p1 = playerOne, p2 = playerTwo) => {
       isWin = validateWin(board);
     }
     if (isWin) {
-      console.log(`Game over! ${activePlayer.name} wins!`);
+      displayController.renderMessage(`Game over! ${activePlayer.name} wins!`);
     } else if (!isWin && freeCells === 0) {
-      console.log("Game over! It's a tie!");
+      displayController.renderMessage("Game over! It's a tie!");
     } else {
       switchActivePlayer();
-      console.log(`${activePlayer.name}'s turn...`);
+      displayController.renderMessage(`${activePlayer.name}'s turn...`);
     }
   };
 
@@ -144,5 +136,10 @@ const displayController = (() => {
 
   renderCells();
 
-  return { renderCells };
+  const renderMessage = (text) => {
+    const message = document.getElementById('message');
+    message.textContent = text;
+  };
+
+  return { renderCells, renderMessage };
 })();
