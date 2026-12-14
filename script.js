@@ -89,16 +89,21 @@ const gameController = ((p1 = playerOne, p2 = playerTwo) => {
   };
 
   const playRound = (row, column) => {
+    const board = gameboard.getBoard();
+
+    if (board[row][column] !== 0) return;
+
     console.log(
       `Placing ${activePlayer.name}'s marker ${activePlayer.marker} into row ${row}, column ${column}...`,
     );
     gameboard.placeMarker(row, column, activePlayer.marker);
     gameboard.printBoard();
+    displayController.renderCells();
 
     let isWin = false;
-    const freeCells = countFreeCells(gameboard.getBoard());
+    const freeCells = countFreeCells(board);
     if (freeCells < 5) {
-      isWin = validateWin(gameboard.getBoard());
+      isWin = validateWin(board);
     }
     if (isWin) {
       console.log(`Game over! ${activePlayer.name} wins!`);
@@ -117,13 +122,27 @@ const displayController = (() => {
   const container = document.getElementById('container');
   const board = gameboard.getBoard();
 
-  board.forEach((row, rowIndex) => {
-    row.forEach((cell, cellIndex) => {
-      const cellButton = document.createElement('button');
-      cellButton.classList.add('cell');
-      cellButton.dataset.row = rowIndex;
-      cellButton.dataset.column = cellIndex;
-      container.appendChild(cellButton);
+  const handleCellButtonClick = (e) => {
+    const cellButton = e.target;
+    gameController.playRound(cellButton.dataset.row, cellButton.dataset.column);
+  };
+
+  const renderCells = () => {
+    container.replaceChildren();
+    board.forEach((row, rowIndex) => {
+      row.forEach((cell, cellIndex) => {
+        const cellButton = document.createElement('button');
+        cellButton.classList.add('cell');
+        cellButton.dataset.row = rowIndex;
+        cellButton.dataset.column = cellIndex;
+        cellButton.textContent = cell === 0 ? '' : cell;
+        cellButton.addEventListener('click', handleCellButtonClick);
+        container.appendChild(cellButton);
+      });
     });
-  });
+  };
+
+  renderCells();
+
+  return { renderCells };
 })();
