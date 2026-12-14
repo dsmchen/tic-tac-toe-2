@@ -1,11 +1,11 @@
 const gameboard = (() => {
-  const columns = 3;
-  const rows = 3;
+  const COLUMNS = 3;
+  const ROWS = 3;
   const board = [];
 
-  for (let i = 0; i < columns; i++) {
+  for (let i = 0; i < COLUMNS; i++) {
     board[i] = [];
-    for (let j = 0; j < rows; j++) {
+    for (let j = 0; j < ROWS; j++) {
       board[i].push(0);
     }
   }
@@ -84,7 +84,7 @@ const gameController = ((p1 = playerOne, p2 = playerTwo) => {
     if (board[0][2] === 'x' && board[1][1] === 'x' && board[2][0] === 'x')
       return true;
 
-    // invalid
+    // invalid win
     return false;
   };
 
@@ -111,4 +111,15 @@ const gameController = ((p1 = playerOne, p2 = playerTwo) => {
   };
 
   return { playRound };
+})();
+
+const displayController = (() => {
+  const NUMBER_OF_CELLS = 9;
+  const container = document.getElementById('container');
+
+  for (let i = 0; i < NUMBER_OF_CELLS; i++) {
+    const cell = document.createElement('div');
+    cell.classList.add('cell');
+    container.appendChild(cell);
+  }
 })();
