@@ -114,12 +114,16 @@ const gameController = ((p1 = playerOne, p2 = playerTwo) => {
 })();
 
 const displayController = (() => {
-  const NUMBER_OF_CELLS = 9;
   const container = document.getElementById('container');
+  const board = gameboard.getBoard();
 
-  for (let i = 0; i < NUMBER_OF_CELLS; i++) {
-    const cell = document.createElement('div');
-    cell.classList.add('cell');
-    container.appendChild(cell);
-  }
+  board.forEach((row, rowIndex) => {
+    row.forEach((cell, cellIndex) => {
+      const cellButton = document.createElement('button');
+      cellButton.classList.add('cell');
+      cellButton.dataset.row = rowIndex;
+      cellButton.dataset.column = cellIndex;
+      container.appendChild(cellButton);
+    });
+  });
 })();
