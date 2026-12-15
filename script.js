@@ -3,12 +3,14 @@ const gameboard = (() => {
   const ROWS = 3;
   const board = [];
 
-  for (let i = 0; i < COLUMNS; i++) {
-    board[i] = [];
-    for (let j = 0; j < ROWS; j++) {
-      board[i].push(0);
+  const setBoard = () => {
+    for (let i = 0; i < COLUMNS; i++) {
+      board[i] = [];
+      for (let j = 0; j < ROWS; j++) {
+        board[i].push(0);
+      }
     }
-  }
+  };
 
   const placeMarker = (row, column, marker) => {
     board[row][column] = marker;
@@ -16,7 +18,7 @@ const gameboard = (() => {
 
   const getBoard = () => board;
 
-  return { placeMarker, getBoard };
+  return { setBoard, placeMarker, getBoard };
 })();
 
 const createPlayer = (name, marker) => {
@@ -31,8 +33,12 @@ const gameController = ((p1 = playerOne, p2 = playerTwo) => {
 
   let activePlayer = players[0];
 
-  const switchActivePlayer = () => {
-    activePlayer = activePlayer === players[0] ? players[1] : players[0];
+  const switchActivePlayer = (isRestart = false) => {
+    if (isRestart) {
+      activePlayer = players[0];
+    } else {
+      activePlayer = activePlayer === players[0] ? players[1] : players[0];
+    }
   };
 
   const countFreeCells = (parentArray) => {
@@ -111,14 +117,40 @@ const gameController = ((p1 = playerOne, p2 = playerTwo) => {
     }
   };
 
-  return { playRound };
+  return { playRound, switchActivePlayer };
 })();
 
 const displayController = (() => {
   const form = document.getElementById('form');
+  const gameboardDisplay = document.getElementById('gameboard-display');
+  const restart = document.getElementById('restart');
   const container = document.getElementById('container');
   const board = gameboard.getBoard();
   let playerNames = [];
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(form);
+
+    for (const [key, value] of formData) {
+      playerNames.push(value);
+    }
+
+    gameboard.setBoard();
+    renderCells();
+    renderMessage(`${playerNames[0]}'s turn...`);
+    form.style.display = 'none';
+    gameboardDisplay.style.display = 'block';
+  });
+
+  restart.addEventListener('click', () => {
+    gameboard.setBoard();
+    renderCells();
+    gameController.switchActivePlayer(true);
+    form.style.display = 'flex';
+    gameboardDisplay.style.display = 'none';
+  });
 
   const handleCellButtonClick = (e) => {
     const cellButton = e.target;
@@ -145,23 +177,5 @@ const displayController = (() => {
     message.textContent = text;
   };
 
-  return { form, playerNames, renderCells, renderMessage };
+  return { playerNames, renderCells, renderMessage };
 })();
-
-form.addEventListener('submit', (e) => {
-  e.preventDefault();
-
-  const formData = new FormData(form);
-  const gameboardDisplay = document.getElementById('gameboard-display');
-
-  for (const [key, value] of formData) {
-    displayController.playerNames.push(value);
-  }
-
-  displayController.renderCells();
-  displayController.renderMessage(
-    `${displayController.playerNames[0]}'s turn...`,
-  );
-  form.style.display = 'none';
-  gameboardDisplay.style.display = 'block';
-});

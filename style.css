@@ -81,14 +81,20 @@ html {
   color: var(--color-ink);
 }
 
-h1,
-#message {
+h1 {
   text-align: center;
   margin: 20px;
 }
 
 #gameboard-display {
   display: none;
+}
+
+#panel {
+  display: flex;
+  justify-content: space-between;
+  width: 604px;
+  margin: 0 auto;
 }
 
 #container {
@@ -138,6 +144,6 @@ form label {
   font-weight: bold;
 }
 
-#submit {
+#start {
   margin-left: auto;
 }
