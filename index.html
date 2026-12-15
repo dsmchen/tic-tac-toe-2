@@ -9,8 +9,22 @@
   <body>
     <main>
       <h1>Tic Tac Toe</h1>
-      <p id="message">Player One's turn...</p>
-      <div id="container"></div>
+      <form id="form">
+        <h2>Enter Player Names</h2>
+        <div class="form-column">
+          <label for="player1">Player One - Marker: O</label>
+          <input type="text" name="player1" id="player1" value="Player One" />
+        </div>
+        <div class="form-column">
+          <label for="player2">Player Two - Marker: X</label>
+          <input type="text" name="player2" id="player2" value="Player Two" />
+        </div>
+        <button type="submit" id="submit">Submit</button>
+      </form>
+      <div id="gameboard-display">
+        <p id="message"></p>
+        <div id="container"></div>
+      </div>
     </main>
     <script src="script.js"></script>
   </body>

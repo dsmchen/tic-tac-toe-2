@@ -23,8 +23,8 @@ const createPlayer = (name, marker) => {
   return { name, marker };
 };
 
-const playerOne = createPlayer('Player One', 'o');
-const playerTwo = createPlayer('Player Two', 'x');
+const playerOne = createPlayer('Player One', 'O');
+const playerTwo = createPlayer('Player Two', 'X');
 
 const gameController = ((p1 = playerOne, p2 = playerTwo) => {
   const players = [p1, p2];
@@ -51,33 +51,33 @@ const gameController = ((p1 = playerOne, p2 = playerTwo) => {
     // horizontal
     boardString = JSON.stringify(board);
     if (
-      boardString.includes('["o","o","o"]') ||
-      boardString.includes('["x","x","x"]')
+      boardString.includes('["O","O","O"]') ||
+      boardString.includes('["X","X","X"]')
     )
       return true;
 
     // vertical
-    if (board[0][0] === 'o' && board[1][0] === 'o' && board[2][0] === 'o')
+    if (board[0][0] === 'O' && board[1][0] === 'O' && board[2][0] === 'O')
       return true;
-    if (board[0][0] === 'x' && board[1][0] === 'x' && board[2][0] === 'x')
+    if (board[0][0] === 'X' && board[1][0] === 'X' && board[2][0] === 'X')
       return true;
-    if (board[0][1] === 'o' && board[1][1] === 'o' && board[2][1] === 'o')
+    if (board[0][1] === 'O' && board[1][1] === 'O' && board[2][1] === 'O')
       return true;
-    if (board[0][1] === 'x' && board[1][1] === 'x' && board[2][1] === 'x')
+    if (board[0][1] === 'X' && board[1][1] === 'X' && board[2][1] === 'X')
       return true;
-    if (board[0][2] === 'o' && board[1][2] === 'o' && board[2][2] === 'o')
+    if (board[0][2] === 'O' && board[1][2] === 'O' && board[2][2] === 'O')
       return true;
-    if (board[0][2] === 'x' && board[1][2] === 'x' && board[2][2] === 'x')
+    if (board[0][2] === 'X' && board[1][2] === 'X' && board[2][2] === 'X')
       return true;
 
     // diagonal
-    if (board[0][0] === 'o' && board[1][1] === 'o' && board[2][2] === 'o')
+    if (board[0][0] === 'O' && board[1][1] === 'O' && board[2][2] === 'O')
       return true;
-    if (board[0][0] === 'x' && board[1][1] === 'x' && board[2][2] === 'x')
+    if (board[0][0] === 'X' && board[1][1] === 'X' && board[2][2] === 'X')
       return true;
-    if (board[0][2] === 'o' && board[1][1] === 'o' && board[2][0] === 'o')
+    if (board[0][2] === 'O' && board[1][1] === 'O' && board[2][0] === 'O')
       return true;
-    if (board[0][2] === 'x' && board[1][1] === 'x' && board[2][0] === 'x')
+    if (board[0][2] === 'X' && board[1][1] === 'X' && board[2][0] === 'X')
       return true;
 
     // invalid win
@@ -98,12 +98,16 @@ const gameController = ((p1 = playerOne, p2 = playerTwo) => {
       isWin = validateWin(board);
     }
     if (isWin) {
-      displayController.renderMessage(`Game over! ${activePlayer.name} wins!`);
+      displayController.renderMessage(
+        `Game over! ${activePlayer === players[0] ? displayController.playerNames[0] : displayController.playerNames[1]} wins!`,
+      );
     } else if (!isWin && freeCells === 0) {
       displayController.renderMessage("Game over! It's a tie!");
     } else {
+      displayController.renderMessage(
+        `${activePlayer === players[0] ? displayController.playerNames[1] : displayController.playerNames[0]}'s turn...`,
+      );
       switchActivePlayer();
-      displayController.renderMessage(`${activePlayer.name}'s turn...`);
     }
   };
 
@@ -111,8 +115,10 @@ const gameController = ((p1 = playerOne, p2 = playerTwo) => {
 })();
 
 const displayController = (() => {
+  const form = document.getElementById('form');
   const container = document.getElementById('container');
   const board = gameboard.getBoard();
+  let playerNames = [];
 
   const handleCellButtonClick = (e) => {
     const cellButton = e.target;
@@ -134,12 +140,28 @@ const displayController = (() => {
     });
   };
 
-  renderCells();
-
   const renderMessage = (text) => {
     const message = document.getElementById('message');
     message.textContent = text;
   };
 
-  return { renderCells, renderMessage };
+  return { form, playerNames, renderCells, renderMessage };
 })();
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+
+  const formData = new FormData(form);
+  const gameboardDisplay = document.getElementById('gameboard-display');
+
+  for (const [key, value] of formData) {
+    displayController.playerNames.push(value);
+  }
+
+  displayController.renderCells();
+  displayController.renderMessage(
+    `${displayController.playerNames[0]}'s turn...`,
+  );
+  form.style.display = 'none';
+  gameboardDisplay.style.display = 'block';
+});
