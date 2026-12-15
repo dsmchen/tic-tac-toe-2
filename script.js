@@ -107,8 +107,10 @@ const gameController = ((p1 = playerOne, p2 = playerTwo) => {
       displayController.renderMessage(
         `Game over! ${activePlayer === players[0] ? displayController.playerNames[0] : displayController.playerNames[1]} wins!`,
       );
+      displayController.renderGameOverBoard();
     } else if (!isWin && freeCells === 0) {
       displayController.renderMessage("Game over! It's a tie!");
+      displayController.renderGameOverBoard();
     } else {
       displayController.renderMessage(
         `${activePlayer === players[0] ? displayController.playerNames[1] : displayController.playerNames[0]}'s turn...`,
@@ -177,5 +179,12 @@ const displayController = (() => {
     message.textContent = text;
   };
 
-  return { playerNames, renderCells, renderMessage };
+  const renderGameOverBoard = () => {
+    container.childNodes.forEach((cell) => {
+      cell.removeEventListener('click', handleCellButtonClick);
+      cell.style.cursor = 'default';
+    });
+  };
+
+  return { playerNames, renderCells, renderMessage, renderGameOverBoard };
 })();
